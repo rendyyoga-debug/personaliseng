@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import { getProfil } from '../lib/data';
+interface Props { title?: string; description?: string; image?: string; }
+const profil = await getProfil();
+const { title, description = profil.headline, image } = Astro.props;
+const fullTitle = title ? `${title} — ${profil.nama}` : `${profil.nama} — ${profil.gelar}`;
+const ogImage = image ? new URL(image, Astro.site).href : undefined;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/', label: 'Beranda' },
+  { href: '/tulisan/', label: 'Tulisan' },
+  { href: '/kegiatan/', label: 'Kegiatan' },
+  { href: '/tentang/', label: 'Tentang' },
+];
+const aktif = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
+const wa = profil.whatsapp ? `https://wa.me/${profil.whatsapp.replace(/\D/g, '')}` : '';
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={new URL(path, Astro.site)} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  {ogImage && <meta property="og:image" content={ogImage} />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a href="/" class="logo">{profil.nama}</a>
+      <input type="checkbox" id="menu" aria-label="Buka menu" />
+      <label for="menu" class="burger" aria-hidden="true"><span></span><span></span></label>
+      <nav>
+        {nav.map((n) => <a href={n.href} class={aktif(n.href) ? 'on' : ''}>{n.label}</a>)}
+      </nav>
+    </div>
+  </header>
+
+  <main><slot /></main>
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div>
+        <p class="foot-name">{profil.nama}</p>
+        <p class="muted">{profil.gelar}</p>
+      </div>
+      <div class="foot-links">
+        {profil.instagram && <a href={`https://instagram.com/${profil.instagram}`} target="_blank" rel="noopener">Instagram</a>}
+        {profil.linkedin && <a href={profil.linkedin} target="_blank" rel="noopener">LinkedIn</a>}
+        {profil.youtube && <a href={profil.youtube} target="_blank" rel="noopener">YouTube</a>}
+        {wa && <a href={wa} target="_blank" rel="noopener">WhatsApp</a>}
+        {profil.email && <a href={`mailto:${profil.email}`}>Email</a>}
+      </div>
+    </div>
+    <div class="wrap copy muted">© {new Date().getFullYear()} {profil.nama}</div>
+  </footer>
+</body>
+</html>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { font-family: var(--serif); font-size: 1.2rem; text-decoration: none; font-weight: 500; }
+  nav { display: flex; gap: 28px; }
+  nav a { text-decoration: none; font-size: .95rem; color: var(--ink-2); font-weight: 500; position: relative; }
+  nav a:hover, nav a.on { color: var(--ink); }
+  nav a.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--accent); }
+  #menu, .burger { display: none; }
+  @media (max-width: 720px) {
+    .burger { display: flex; flex-direction: column; gap: 6px; cursor: pointer; padding: 8px; }
+    .burger span { width: 22px; height: 2px; background: var(--ink); }
+    nav { display: none; position: absolute; top: 68px; left: 0; right: 0; background: var(--paper); flex-direction: column; gap: 0; border-bottom: 1px solid var(--line); }
+    nav a { padding: 14px 24px; border-top: 1px solid var(--line); }
+    nav a.on::after { display: none; }
+    #menu:checked ~ nav { display: flex; }
+  }
+  .site-footer { border-top: 1px solid var(--line); padding: 48px 0 32px; margin-top: 40px; }
+  .foot { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .foot-name { font-family: var(--serif); font-size: 1.3rem; margin: 0; }
+  .foot-links { display: flex; gap: 22px; flex-wrap: wrap; align-items: center; }
+  .foot-links a { text-decoration: none; font-weight: 500; }
+  .foot-links a:hover { color: var(--accent); }
+  .copy { font-size: .85rem; margin-top: 24px; }
+</style>

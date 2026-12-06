@@ -1,0 +1,14 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { KATEGORI, tanggal } from '../lib/data';
+interface Props { post: CollectionEntry<'tulisan'>; }
+const { post } = Astro.props;
+const d = post.data;
+---
+<a class="card" href={`/tulisan/${post.id}/`}>
+  {d.sampul && <div class="card-img"><Image src={d.sampul} alt="" widths={[400, 800]} sizes="(max-width: 700px) 100vw, 360px" /></div>}
+  <div class="meta"><span class="tag">{KATEGORI[d.kategori] ?? d.kategori}</span><span>{tanggal(d.tanggal)}</span></div>
+  <h3>{d.judul}</h3>
+  {d.ringkasan && <p class="muted" style="margin:0">{d.ringkasan}</p>}
+</a>

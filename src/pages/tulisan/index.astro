@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import KartuTulisan from '../../components/KartuTulisan.astro';
+import { getTulisan, KATEGORI } from '../../lib/data';
+const semua = await getTulisan();
+const dipakai = [...new Set(semua.map((p) => p.data.kategori))];
+---
+<Base title="Tulisan" description="Kumpulan tulisan tentang psikologi, komunikasi, parenting, dan pengembangan diri.">
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">Tulisan</span>
+      <h1>Catatan & gagasan</h1>
+      <p class="muted intro">Tulisan tentang psikologi, komunikasi, parenting, dan pengembangan diri.</p>
+      {dipakai.length > 1 && (
+        <div class="filter" id="filter">
+          <button class="on" data-k="semua">Semua</button>
+          {dipakai.map((k) => <button data-k={k}>{KATEGORI[k] ?? k}</button>)}
+        </div>
+      )}
+      {semua.length === 0 ? <p>Belum ada tulisan.</p> : (
+        <div class="grid-3 list">
+          {semua.map((p) => <div data-k={p.data.kategori}><KartuTulisan post={p} /></div>)}
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+<style>
+  .intro { font-size: 1.15rem; max-width: 560px; margin-bottom: 36px; }
+  .filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 40px; }
+  .filter button { font: inherit; font-size: .9rem; padding: .45rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: transparent; cursor: pointer; color: var(--ink-2); }
+  .filter button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+</style>
+<script>
+  const f = document.getElementById('filter');
+  f?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (!b) return;
+    f.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    const k = b.dataset.k;
+    document.querySelectorAll<HTMLElement>('.list > [data-k]').forEach((el) => {
+      el.hidden = k !== 'semua' && el.dataset.k !== k;
+    });
+  });
+</script>

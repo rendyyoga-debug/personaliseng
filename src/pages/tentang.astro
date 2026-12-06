@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { getProfil, paragraf } from '../lib/data';
+const p = await getProfil();
+const wa = p.whatsapp ? `https://wa.me/${p.whatsapp.replace(/\D/g, '')}` : '';
+---
+<Base title="Tentang" description={p.intro}>
+  <section class="section">
+    <div class="wrap about">
+      <div class="side">
+        {p.foto && <Image src={p.foto} alt={p.nama} widths={[400, 700]} sizes="(max-width: 860px) 90vw, 360px" />}
+        {p.kredensial.length > 0 && (
+          <div class="box">
+            <span class="eyebrow">Kredensial & peran</span>
+            <ul>{p.kredensial.map((k) => <li>{k}</li>)}</ul>
+          </div>
+        )}
+      </div>
+      <div>
+        <span class="eyebrow">Tentang</span>
+        <h1>{p.nama}</h1>
+        <p class="muted gelar">{p.gelar}</p>
+        <div class="bio">{paragraf(p.bio).map((x) => <p>{x}</p>)}</div>
+        <div class="contact">
+          <h2>Mari terhubung</h2>
+          <div class="cta">
+            {p.instagram && <a class="btn btn-primary" href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noopener">Instagram @{p.instagram}</a>}
+            {p.linkedin && <a class="btn btn-ghost" href={p.linkedin} target="_blank" rel="noopener">LinkedIn</a>}
+            {wa && <a class="btn btn-ghost" href={wa} target="_blank" rel="noopener">WhatsApp</a>}
+            {p.email && <a class="btn btn-ghost" href={`mailto:${p.email}`}>{p.email}</a>}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .about { display: grid; grid-template-columns: 360px 1fr; gap: 72px; align-items: start; }
+  .side { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 28px; }
+  .side :global(img) { border-radius: 8px; aspect-ratio: 4/5; object-fit: cover; width: 100%; }
+  .box { border-top: 1.5px solid var(--ink); padding-top: 18px; }
+  .box ul { list-style: none; padding: 0; margin: 0; }
+  .box li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
+  .gelar { font-size: 1.1rem; margin-top: -.3em; }
+  .bio { font-size: 1.1rem; max-width: var(--w-text); margin-top: 32px; }
+  .contact { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 860px) {
+    .about { grid-template-columns: 1fr; gap: 40px; }
+    .side { position: static; max-width: 420px; }
+  }
+</style>

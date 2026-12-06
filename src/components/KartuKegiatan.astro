@@ -1,0 +1,14 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { tanggal } from '../lib/data';
+interface Props { item: CollectionEntry<'kegiatan'>; }
+const { item } = Astro.props;
+const d = item.data;
+const cover = d.foto[0]?.gambar;
+---
+<a class="card" href={`/kegiatan/${item.id}/`}>
+  <div class="card-img">{cover && <Image src={cover} alt={d.foto[0].keterangan || d.judul} widths={[400, 800]} sizes="(max-width: 700px) 100vw, 360px" />}</div>
+  <div class="meta"><span>{tanggal(d.tanggal)}</span>{d.lokasi && <span>· {d.lokasi}</span>}{d.foto.length > 0 && <span>· {d.foto.length} foto</span>}</div>
+  <h3>{d.judul}</h3>
+</a>

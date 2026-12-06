@@ -1,0 +1,15 @@
+judul: Contoh — Pelatihan Kecerdasan Emosi untuk Guru
+tanggal: 2026-11-20
+lokasi: Yogyakarta
+penyelenggara: Nama sekolah / mitra
+deskripsi: |-
+  Ini kegiatan contoh. Tulis cerita singkat kegiatan di sini, misalnya tujuan pelatihan, siapa pesertanya, dan apa yang mereka pelajari.
+
+  Hapus kegiatan ini lewat /keystatic setelah Anda menambahkan kegiatan asli.
+foto:
+  - gambar: ../../assets/kegiatan/contoh-pelatihan-kecerdasan-emosi/foto-1.jpg
+    keterangan: Sesi pembukaan
+  - gambar: ../../assets/kegiatan/contoh-pelatihan-kecerdasan-emosi/foto-2.jpg
+    keterangan: Diskusi kelompok
+  - gambar: ../../assets/kegiatan/contoh-pelatihan-kecerdasan-emosi/foto-3.jpg
+    keterangan: Praktik regulasi emosi

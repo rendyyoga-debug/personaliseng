@@ -1,0 +1,102 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import KartuTulisan from '../components/KartuTulisan.astro';
+import KartuKegiatan from '../components/KartuKegiatan.astro';
+import { getProfil, getTulisan, getKegiatan } from '../lib/data';
+const profil = await getProfil();
+const tulisan = (await getTulisan()).slice(0, 3);
+const kegiatan = (await getKegiatan()).slice(0, 3);
+---
+<Base>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">{profil.gelar}</span>
+        <h1>{profil.headline}</h1>
+        <p class="lead muted">{profil.intro}</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="/tulisan/">Baca tulisan</a>
+          <a class="btn btn-ghost" href="/tentang/">Kenali saya</a>
+        </div>
+      </div>
+      {profil.foto && (
+        <div class="hero-photo">
+          <Image src={profil.foto} alt={profil.nama} widths={[400, 700]} sizes="(max-width: 860px) 80vw, 420px" loading="eager" />
+        </div>
+      )}
+    </div>
+  </section>
+
+  {profil.kredensial.length > 0 && (
+    <section class="cred">
+      <div class="wrap cred-row">
+        {profil.kredensial.map((k) => <span>{k}</span>)}
+      </div>
+    </section>
+  )}
+
+  {profil.bidang.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <span class="eyebrow">Fokus</span>
+        <h2>Bidang yang saya tekuni</h2>
+        <div class="bidang">
+          {profil.bidang.map((b, i) => (
+            <div class="bidang-item">
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{b.judul}</h3>
+              <p class="muted">{b.deskripsi}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {tulisan.length > 0 && (
+    <section class="section alt">
+      <div class="wrap">
+        <div class="section-head">
+          <div><span class="eyebrow">Tulisan</span><h2>Tulisan terbaru</h2></div>
+          <a class="link-more" href="/tulisan/">Semua tulisan →</a>
+        </div>
+        <div class="grid-3">{tulisan.map((p) => <KartuTulisan post={p} />)}</div>
+      </div>
+    </section>
+  )}
+
+  {kegiatan.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div><span class="eyebrow">Dokumentasi</span><h2>Kegiatan terbaru</h2></div>
+          <a class="link-more" href="/kegiatan/">Semua kegiatan →</a>
+        </div>
+        <div class="grid-3">{kegiatan.map((k) => <KartuKegiatan item={k} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .hero { padding: 72px 0 80px; }
+  .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px; align-items: center; }
+  .lead { font-size: 1.15rem; max-width: 560px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .hero-photo { position: relative; }
+  .hero-photo::before { content: ''; position: absolute; inset: 18px -18px -18px 18px; border: 1.5px solid var(--accent); border-radius: 8px; }
+  .hero-photo :global(img) { position: relative; border-radius: 8px; aspect-ratio: 4/5; object-fit: cover; width: 100%; }
+  .cred { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper-2); }
+  .cred-row { display: flex; flex-wrap: wrap; gap: 12px 40px; padding-top: 22px; padding-bottom: 22px; font-size: .92rem; font-weight: 500; color: var(--ink-2); }
+  .cred-row span::before { content: '◆'; color: var(--accent); font-size: .6rem; margin-right: 10px; vertical-align: middle; }
+  .bidang { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; margin-top: 40px; }
+  .bidang-item { border-top: 1.5px solid var(--ink); padding-top: 20px; }
+  .num { font-family: var(--serif); color: var(--accent); font-size: 1.1rem; display: block; margin-bottom: 10px; }
+  .alt { background: var(--paper-2); }
+  @media (max-width: 860px) {
+    .hero { padding: 40px 0 56px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+    .hero-photo { max-width: 360px; order: -1; }
+  }
+</style>

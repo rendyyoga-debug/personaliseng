@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import KartuKegiatan from '../../components/KartuKegiatan.astro';
+import { getKegiatan } from '../../lib/data';
+const semua = await getKegiatan();
+---
+<Base title="Kegiatan" description="Dokumentasi pelatihan, seminar, dan kegiatan.">
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">Dokumentasi</span>
+      <h1>Kegiatan</h1>
+      <p class="muted intro">Dokumentasi pelatihan, seminar, dan kelas yang pernah saya fasilitasi.</p>
+      {semua.length === 0 ? <p>Belum ada kegiatan.</p> : <div class="grid-3">{semua.map((k) => <KartuKegiatan item={k} />)}</div>}
+    </div>
+  </section>
+</Base>
+<style>.intro { font-size: 1.15rem; max-width: 560px; margin-bottom: 48px; }</style>
